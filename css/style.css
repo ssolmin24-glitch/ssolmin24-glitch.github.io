@@ -31,7 +31,7 @@
   --bottom-area-color: rgba(124, 126, 182, 0.3);   /* #7C7EB6, 투명도 30% */
   --choice-box-color: rgba(204, 183, 222, 0.3);    /* #CCB7DE, 투명도 30% */
   --choice-hover-color: rgba(204, 183, 222, 0.5);
-  --font-main: "OnglipRyuryu", "Gaegu", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --font-main: "OnglipRyuryu", "Gaegu", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif;
 }
 
 /* ==========================================================
@@ -120,12 +120,12 @@ button:focus-visible { outline: 2px solid #f6f6f6; outline-offset: 3px; }
   align-items: flex-start;
   gap: 16px;
 }
+.top-left { min-width: 0; }
 .chapter-title {
   font-size: var(--top-font-size);
   line-height: 1.5;
   text-shadow: var(--korean-shadow);
 }
-.top-left { min-width: 0; }
 .top-menu {
   flex-shrink: 0;
   white-space: nowrap;
@@ -150,7 +150,6 @@ button:focus-visible { outline: 2px solid #f6f6f6; outline-offset: 3px; }
   text-shadow: var(--logo-shadow);
 }
 
-/* 상태 표시: 세 줄의 점 */
 .status {
   display: flex;
   flex-wrap: wrap;
@@ -240,7 +239,7 @@ button:focus-visible { outline: 2px solid #f6f6f6; outline-offset: 3px; }
 .choice-list.reflect-actions { align-items: flex-end; }
 
 /* ==========================================================
-   9. 도움말
+   9. 도움말, 설정
    ========================================================== */
 .overlay {
   position: absolute; inset: 0; z-index: 30;
@@ -413,3 +412,5 @@ button.game-logo { cursor: pointer; }
 button.game-logo:hover { opacity: 0.75; }
 body.hide-status .status { display: none; }
 body.calm *, body.calm *::before, body.calm *::after { animation: none !important; transition: none !important; }
+
+.hero-body image { filter: drop-shadow(0 0 4px rgba(70,50,140,.55)) drop-shadow(0 0 1px rgba(255,255,255,.7)); }

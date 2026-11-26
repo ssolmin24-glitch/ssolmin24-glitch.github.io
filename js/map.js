@@ -6,11 +6,11 @@
    ===================================================================== */
 const MapView = (function () {
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const heroXf = (x, y) => GAME.map.image ? `translate(${x} ${y})` : `translate(${x} ${y + 16}) scale(1.45)`;
   let host, svg, heroEl, heroBody, trailEl, previewEl, onSelect = () => {}, heroNode = null, walking = false;
   const spots = {};
   let status = {};
 
-  /* ---------- 그림 조각들 ---------- */
   function drawHouse(x, y, st) {
     const s = st.s || 1, lit = st.lit;
     return `<g transform="translate(${x} ${y}) scale(${s})">
@@ -82,23 +82,15 @@ const MapView = (function () {
 
   function art() {
     const M = GAME.map, N = M.nodes;
-    /* 길 */
-    const roads = M.edges.map(([a, b, via]) => {
-      const pts = [N[a]].concat(via || [], [N[b]]).map((p) => p.join(",")).join(" ");
-      return `<polyline points="${pts}" class="road-edge"/>`;
-    }).join("");
-    const roadsIn = M.edges.map(([a, b, via]) => {
-      const pts = [N[a]].concat(via || [], [N[b]]).map((p) => p.join(",")).join(" ");
-      return `<polyline points="${pts}" class="road-in"/>`;
-    }).join("");
-    /* 별, 눈, 나무 */
+    const polys = M.edges.map(([a, b, via]) => [N[a]].concat(via || [], [N[b]]).map((p) => p.join(",")).join(" "));
+    const roads = polys.map((pts) => `<polyline points="${pts}" class="road-edge"/>`).join("");
+    const roadsIn = polys.map((pts) => `<polyline points="${pts}" class="road-in"/>`).join("");
     let stars = "";
     for (let i = 0; i < 46; i++) stars += `<circle cx="${(i * 197) % 1600}" cy="${20 + (i * 83) % 220}" r="${(i % 3) * 0.6 + 0.8}" fill="#fff" opacity="${0.3 + (i % 5) * 0.12}"/>`;
     let flakes = "";
     for (let i = 0; i < 38; i++) flakes += `<circle class="flake" cx="${(i * 139) % 1600}" cy="-20" r="${1.6 + (i % 4) * 0.7}" style="animation-duration:${9 + (i % 7) * 2}s;animation-delay:-${(i * 1.7) % 14}s"/>`;
     const trees = [[90, 520, 1], [160, 580, 0.8], [520, 330, 0.9], [560, 740, 0.9], [880, 380, 0.8], [960, 340, 1], [1250, 700, 0.9],
       [1320, 640, 0.8], [1510, 520, 1], [1530, 640, 0.9], [1220, 260, 0.8], [1500, 250, 0.9]].map((t) => drawTree(t[0], t[1], t[2])).join("");
-    /* 집들 */
     const sp = M.houses.map((h) => {
       const [x, y] = N[h.node || h.id];
       let body;
@@ -148,16 +140,48 @@ const MapView = (function () {
     </svg>`;
   }
 
-  /* ---------- 준비 ---------- */
+
+  /* 그림 지도 모드: GAME.map.image 가 있으면 미드저니 그림 위에 눌러 볼 영역·주인공만 겹쳐 그립니다 */
+  function artImage() {
+    const M = GAME.map, N = M.nodes, H = M.hero || {};
+    const polys = M.edges.map(([a, b, via]) => [N[a]].concat(via || [], [N[b]]).map((p) => p.join(",")).join(" "));
+    const hh = H.height || 90, hw = hh * 0.35;
+    let flakes = "";
+    for (let i = 0; i < 38; i++) flakes += `<circle class="flake" cx="${(i * 139) % 1600}" cy="-20" r="${1.4 + (i % 4) * 0.6}" style="animation-duration:${9 + (i % 7) * 2}s;animation-delay:-${(i * 1.7) % 14}s"/>`;
+    const sp = M.houses.map((h) => {
+      const [x, y] = N[h.node || h.id];
+      return `<g class="spot locked" data-id="${h.id}" tabindex="0" role="button" aria-label="${h.name}">
+        <ellipse class="ring" cx="${x}" cy="${y + 4}" rx="70" ry="14"/>
+        <g class="spot-art"><rect x="${x - 80}" y="${y - 150}" width="160" height="170" fill="rgba(255,255,255,0.001)"/></g>
+        <text class="spot-name" x="${x}" y="${h.labelAbove ? y - 150 : y + 40}" text-anchor="middle">${h.name}</text>
+        <text class="spot-sub" x="${x}" y="${h.labelAbove ? y - 122 : y + 66}" text-anchor="middle"></text>
+      </g>`;
+    }).join("");
+    const [sx, sy] = N.site;
+    return `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="마을 지도">
+      <defs><radialGradient id="warm"><stop offset="0" stop-color="#ffd58a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient></defs>
+      <rect width="1600" height="900" fill="#a9a6e6"/>
+      <image href="${M.image}" x="0" y="0" width="1600" height="900" preserveAspectRatio="none"/>
+      <text class="spot-name dim" x="${sx - 20}" y="${sy - 165}" text-anchor="middle">불탄 집터</text>
+      <g class="trail"></g>
+      <polyline class="preview" points="" fill="none"/>
+      ${sp}
+      <g class="hero" aria-hidden="true">
+        <ellipse cx="0" cy="2" rx="${hw * 0.55}" ry="5" fill="rgba(40,30,90,.35)"/>
+        <g class="hero-body"><image href="${H.src}" x="${-hw / 2}" y="${-hh}" width="${hw}" height="${hh}" preserveAspectRatio="xMidYMax meet"/></g>
+      </g>
+      <g class="snow" aria-hidden="true">${flakes}</g>
+    </svg>`;
+  }
+
   function build(container, selectCb) {
     host = container;
     onSelect = selectCb;
-    host.innerHTML = art();
+    host.innerHTML = (GAME.map.image ? artImage() : art());
     svg = host.querySelector("svg");
-    /* 가로로 넓은 화면은 꽉 채우고, 세로로 좁은 화면(휴대폰)은 지도 전체가 보이게 맞춥니다 */
     const fit = () => svg.setAttribute("preserveAspectRatio", host.clientWidth / (host.clientHeight || 1) < 1.3 ? "xMidYMid meet" : "xMidYMid slice");
     window.addEventListener("resize", fit);
-    new ResizeObserver(fit).observe(host);
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(host);
     heroEl = svg.querySelector(".hero");
     heroBody = svg.querySelector(".hero-body");
     trailEl = svg.querySelector(".trail");
@@ -185,7 +209,6 @@ const MapView = (function () {
   }
   function hidePreview() { previewEl.classList.remove("on"); }
 
-  /* info: { hero:"노드이름", status:{ 집id:{state:"available|locked|done", cost:0|1|2} } } */
   function update(info) {
     status = info.status;
     Object.keys(spots).forEach((id) => {
@@ -204,12 +227,11 @@ const MapView = (function () {
   function placeHero(node) {
     heroNode = node;
     const [x, y] = GAME.map.nodes[node];
-    heroEl.setAttribute("transform", `translate(${x} ${y + 16}) scale(1.45)`);
+    heroEl.setAttribute("transform", heroXf(x, y));
   }
 
   function clearTrail() { trailEl.innerHTML = ""; }
 
-  /* 길을 따라 걷기 */
   function walk(points, done) {
     walking = true;
     hidePreview();
@@ -225,9 +247,9 @@ const MapView = (function () {
       const a = points[seg - 1], b = points[seg], k = lens[seg] - lens[seg - 1] || 1;
       const f = Math.min(1, Math.max(0, (d - lens[seg - 1]) / k));
       const x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f;
-      heroEl.setAttribute("transform", `translate(${x} ${y + 16}) scale(1.45)`);
+      heroEl.setAttribute("transform", heroXf(x, y));
       heroBody.setAttribute("transform", `translate(0 ${-Math.abs(Math.sin(d / 9)) * 4})`);
-      if (d - lastDrop > 24) {                       // 발자국
+      if (d - lastDrop > 24) {
         lastDrop = d; side = -side;
         const nx = -(b[1] - a[1]) / k * 4 * side, ny = (b[0] - a[0]) / k * 4 * side;
         const e = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
