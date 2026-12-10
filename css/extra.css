@@ -1,0 +1,109 @@
+/* =====================================================================
+   extra.css : 새로 추가된 모양만 모아 둔 파일
+   style.css 는 건드리지 않았습니다. (style.css 다음에 읽혀서 같은 이름의 규칙을 덮어씁니다)
+   1. 하단 대사·선택 창 (가운데로 모음)
+   2. 상태창: 날짜와 장작 개수
+   3. 지도 창
+   4. 곰 놀이 (장작 줍기 → 도망치기)
+   ===================================================================== */
+
+/* ---------- 1. 하단 대사·선택 창 ----------
+   글과 선택지를 화면 가운데 한 상자 안에 위아래로 모아서 한눈에 보이게 합니다.
+   상자 너비를 바꾸려면 --dialog-width 값을 고치세요. */
+:root { --dialog-width: 980px; }
+
+.bottom-area {
+  min-height: 0;
+  justify-content: center;
+  padding: 0 0 clamp(14px, 3vh, 40px);
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.bottom-area .bottom-area-inner {
+  width: min(var(--dialog-width), calc(100% - 32px));
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 14px;
+  max-height: 64vh;
+  overflow-y: auto;
+  padding: clamp(16px, 1.6vw, 26px) clamp(18px, 2vw, 32px);
+  border-radius: 16px;
+  background: var(--bottom-area-color);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.bottom-area .narration { flex: none; padding-left: 0; }
+.bottom-area .choice-list { width: 100%; gap: 8px; }
+.bottom-area .choice-list:empty { display: none; }
+.bottom-area .choice-button { width: 100%; font-size: calc(var(--bottom-font-size) * 0.88); }
+.bottom-area .next-button { align-self: flex-end; }
+.choice-list.reflect-actions { align-items: stretch; }
+
+/* ---------- 2. 상태창: 날짜와 장작 ---------- */
+.stat-row { display: flex; gap: 6px; }
+.stat.day { opacity: 0.9; }
+.stat.wood { color: #f1d7b5; }
+
+/* ---------- 3. 지도 창 ---------- */
+.panel-title { font-size: 1.1em; font-weight: 400; }
+.map-box { width: min(1180px, 100%); align-items: stretch; max-height: 92vh; }
+.map-box .map-layer { position: relative; inset: auto; width: 100%; aspect-ratio: 16 / 9; max-height: 68vh; border-radius: 12px; overflow: hidden; }
+.map-layer.popup-mode .spot { pointer-events: none; cursor: default; }
+.map-layer.popup-mode .spot-name { font-size: 26px; }
+
+/* ---------- 4. 곰 놀이 ---------- */
+.mini-field.woodbear { overflow: hidden; border-radius: 16px; }
+.stick.log::before { left: 4px; width: 68px; height: 16px; top: 30px; border-radius: 7px; background: linear-gradient(#b48a66, #6a4b33); box-shadow: inset 0 0 0 2px rgba(60, 40, 20, 0.35); }
+.mini-field.uneasy { animation: uneasy 1.1s ease-in forwards; }
+@keyframes uneasy { to { box-shadow: inset 0 0 160px 60px rgba(8, 6, 20, 0.75); } }
+.mini-field.bear-on { box-shadow: inset 0 0 180px 80px rgba(8, 6, 20, 0.85); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 18px; padding-bottom: 12px; }
+.bear {
+  position: absolute; left: 50%; top: 6%; width: 150px; height: 96px; margin-left: -75px;
+  border-radius: 50% 50% 44% 44%; background: radial-gradient(ellipse at 50% 60%, #2a2030, #120c18 70%);
+  box-shadow: 0 0 40px 10px rgba(8, 6, 20, 0.8);
+  animation: bearIn 0.5s ease-out;
+}
+.bear::before, .bear::after { content: ""; position: absolute; top: -14px; width: 34px; height: 34px; border-radius: 50%; background: #1a1220; }
+.bear::before { left: 14px; } .bear::after { right: 14px; }
+.bear i { position: absolute; top: 38px; width: 12px; height: 9px; border-radius: 50%; background: #ffcf7a; box-shadow: 0 0 12px 4px rgba(255, 190, 90, 0.85); animation: blink 2.4s infinite; }
+.bear i:first-child { left: 44px; } .bear i:last-child { right: 44px; }
+@keyframes bearIn { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes blink { 92% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } 98% { transform: scaleY(1); } }
+.run-btn { background: radial-gradient(circle at 40% 35%, #ffe7d0, #e79a7a 60%, #a85a6a); transition: transform 0.06s; }
+.run-meter { width: min(420px, 70%); }
+
+/* 놀이 중 위쪽 안내(남은 시간 등)가 왼쪽 상태창과 겹치지 않도록 오른쪽으로 모읍니다 */
+.mini-hud { justify-content: flex-end; gap: 32px; }
+
+/* ---------- 5. 새 장면 그림 ----------
+   images 폴더에 같은 이름의 .png 가 있으면 그 그림이, 없으면 보라색 그라데이션이 보입니다. */
+.img-road_dusk { background-image: url("../images/road_dusk.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-empty_night { background-image: url("../images/empty_night.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-bear_escape { background-image: url("../images/bear_escape.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-fork1 { background-image: url("../images/fork1.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-fork2 { background-image: url("../images/fork2.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-fork3 { background-image: url("../images/fork3.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-fork4 { background-image: url("../images/fork4.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-fork5 { background-image: url("../images/fork5.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-fork6 { background-image: url("../images/fork6.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-memory_gift { background-image: url("../images/memory_gift.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-rice_ball { background-image: url("../images/rice_ball.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-barn_inside { background-image: url("../images/barn_inside.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-barn_morning { background-image: url("../images/barn_morning.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-well_gossip { background-image: url("../images/well_gossip.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-stranger_smoke { background-image: url("../images/stranger_smoke.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-campfire_small { background-image: url("../images/campfire_small.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-night_father { background-image: url("../images/night_father.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-morning_after { background-image: url("../images/morning_after.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-collapse_snow { background-image: url("../images/collapse_snow.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-han_road { background-image: url("../images/han_road.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-han_door_closed { background-image: url("../images/han_door_closed.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-forest_road { background-image: url("../images/forest_road.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-old_man_carry { background-image: url("../images/old_man_carry.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-old_man_carry_fox { background-image: url("../images/old_man_carry_fox.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-old_man_carry_bird { background-image: url("../images/old_man_carry_bird.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-hut_wake { background-image: url("../images/hut_wake.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-hut_story { background-image: url("../images/hut_story.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
+.img-hut_story_top { background-image: url("../images/hut_story_top.png"), linear-gradient(170deg, #1f2244, #4a4770 55%, #a89ac0); }
